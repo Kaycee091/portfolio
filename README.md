@@ -1,5 +1,5 @@
 | :--- | :--- |
-| **`http://localhost:3000/admin`** | `admin@portfolio.local` | `PortfolioAdmin2024!` |
+| **`http://localhost:3000/admin`** | `asogwakenechukwu284@gmail.com` | `09160284157` |
 
 *(You can update your email, display name, and password anytime from the dashboard settings.)*
 
