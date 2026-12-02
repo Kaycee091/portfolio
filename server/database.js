@@ -69,28 +69,38 @@ export async function connectDatabase() {
   }
 }
 
+async function ensureAdminUser() {
+  const adminEmail = (process.env.ADMIN_EMAIL || 'asogwakenechukwu284@gmail.com').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || '09160284157';
+  const name = process.env.ADMIN_NAME || 'Kenechukwu Asogwa';
+  const passwordHash = bcrypt.hashSync(password, 12);
+
+  const existingAdmin = await AdminUser.findOne();
+  if (existingAdmin) {
+    existingAdmin.name = name;
+    existingAdmin.email = adminEmail;
+    existingAdmin.passwordHash = passwordHash;
+    await existingAdmin.save();
+    console.log(`✅ Admin user synced (${adminEmail})`);
+  } else {
+    await AdminUser.create({
+      name,
+      email: adminEmail,
+      passwordHash,
+    });
+    console.log(`✅ Default admin user seeded (${adminEmail})`);
+  }
+}
+
 export async function seedDefaultData() {
   try {
+    await ensureAdminUser();
+
     const existingProfile = await Profile.findOne();
     const existingProjects = await Project.countDocuments();
     if (existingProfile || existingProjects > 0) {
       console.log('ℹ️  Existing database records found. Skipping default data seeding.');
       return;
-    }
-
-    // 1. Admin User
-    const adminEmail = (process.env.ADMIN_EMAIL || 'asogwakenechukwu284@gmail.com').toLowerCase().trim();
-    const adminExists = await AdminUser.findOne({ email: adminEmail });
-    if (!adminExists) {
-      const password = process.env.ADMIN_PASSWORD || '09160284157';
-      const salt = bcrypt.genSaltSync(12);
-      const passwordHash = bcrypt.hashSync(password, salt);
-      await AdminUser.create({
-        name: process.env.ADMIN_NAME || 'Kenechukwu Asogwa',
-        email: adminEmail,
-        passwordHash,
-      });
-      console.log('✅ Default admin user seeded');
     }
 
     // 2. Profile
